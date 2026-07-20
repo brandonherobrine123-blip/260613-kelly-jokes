@@ -62,6 +62,25 @@
     .upgrade-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .upgrade-btn .cost { color: #ffd700; float: right; }
     .instructions { font-size: 0.75rem; color: #aaa; text-align: center; line-height: 1.4; }
+    .secret-box {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(0,0,0,0.4); border: 1px dashed #ff6b35;
+      border-radius: 8px; padding: 8px 16px;
+    }
+    .secret-box input {
+      background: #1a1a2e; color: #ffaa00; border: 1px solid #ff6b35;
+      padding: 6px 12px; border-radius: 4px; font-size: 0.9rem;
+      outline: none; width: 200px; font-family: monospace;
+    }
+    .secret-box input::placeholder { color: #555; }
+    .secret-box button {
+      background: #ff6b35; color: #fff; border: none;
+      padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: bold;
+    }
+    .secret-box button:hover { background: #e85a2a; }
+    #codeMsg { font-size: 0.85rem; font-weight: bold; min-width: 120px; }
+    .msg-ok { color: #00ff88; }
+    .msg-err { color: #ff4444; }
   </style>
 </head>
 <body>
@@ -100,6 +119,13 @@
         Survive the zombie waves!
       </div>
     </div>
+  </div>
+
+  <div class="secret-box">
+    <input type="text" id="codeInput" placeholder="Enter secret code..."
+           onkeydown="if(event.key==='Enter')activateCode()">
+    <button onclick="activateCode()">🔓 Activate</button>
+    <span id="codeMsg"></span>
   </div>
 
   <script>
@@ -247,6 +273,32 @@
         }
         updateUI();
       }
+    }
+
+    // ── Secret codes ──
+    function activateCode() {
+      const input = document.getElementById('codeInput');
+      const msg = document.getElementById('codeMsg');
+      const code = input.value.trim().toLowerCase();
+      input.value = '';
+
+      const codes = {
+        'morecoins': () => { coinCount += 100; msg.textContent = '+100 coins!'; msg.className = 'msg-ok'; },
+        'healme': () => { player.hp = player.maxHp; msg.textContent = 'Fully healed!'; msg.className = 'msg-ok'; },
+        'godmode': () => { player.maxHp = 999; player.hp = 999; player.invulnTimer = 9999; msg.textContent = 'GOD MODE ON'; msg.className = 'msg-ok'; },
+        'nuke': () => { zombies.forEach(z => spawnParticles(z.x, z.y, z.color, 15)); totalKills += zombies.length; score += zombies.length * 10; zombies = []; msg.textContent = 'All zombies nuked!'; msg.className = 'msg-ok'; },
+        'superspeed': () => { player.speed = 12; msg.textContent = 'Super speed!'; msg.className = 'msg-ok'; },
+        'onepunch': () => { upgrades.damage.level = 99; msg.textContent = 'One-punch arrows!'; msg.className = 'msg-ok'; },
+      };
+
+      if (codes[code]) {
+        codes[code]();
+        updateUI();
+      } else {
+        msg.textContent = 'Invalid code!';
+        msg.className = 'msg-err';
+      }
+      setTimeout(() => { msg.textContent = ''; }, 2000);
     }
 
     function resetGame() {
